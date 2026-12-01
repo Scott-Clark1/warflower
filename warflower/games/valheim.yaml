@@ -17,7 +17,8 @@
       NAME: "WhoUpVallinTheyHeim"
       WORLD: "vikecord"
       PASSWORD: "vikey"
-      TZ: America/Chicago
+      TZ: "America/Chicago"
+      TYPE: "BepInEx"
       PUBLIC: 1
       UPDATE_ON_STARTUP: 1
       AUTO_UPDATE: 1
@@ -29,6 +30,56 @@
       AUTO_BACKUP_ON_UPDATE: 1
       AUTO_BACKUP_ON_SHUTDOWN: 1
       MODIFIERS: "portals=casual,deathpenalty=veryeasy"
+      TYPE: "BepInEx"
+      MODS: "cjayride-InstantMonsterLootDrop-0.6.0
+            GemHunter1-FastTeleport-1.1.0
+            Advize-PlantEverything-1.19.1
+            Advize-PlantEasily-2.0.3
+            ValheimModding-Jotunn-2.26.0
+            SpikeHimself-XPortal-1.2.5
+            "
     volumes:
-    - /home/warflower/games/valheim/server_0/worldsaves:/home/steam/.config/unity3d/IronGate/Valheim # TODO not good 
-    - /home/warflower/games/valheim/server_0/valheim-data:/home/steam/valheim
+    - /home/ubuntu/warflower/savedata/valheim_0/world:/home/steam/.config/unity3d/IronGate/Valheim # TODO not good 
+    - /home/ubuntu/warflower/savedata/valheim_0/valheim-data:/home/steam/valheim
+1:
+  image: mbround18/valheim:latest
+  command: null
+  wrapper:
+    class: SteamServer
+    args:
+      port: 2457
+  runtime_args:
+    mem_limit: "8g"
+    cpuset_cpus: "0-1"
+    ports:
+      2456/udp: 2456
+      2457/udp: 2457
+      2458/udp: 2458
+    environment:
+      PORT: 2456
+      NAME: "V1.0 Boysthrough"
+      WORLD: "vikecord_fullgame"
+      PASSWORD: ""
+      TZ: "America/Chicago"
+      TYPE: "BepInEx"
+      PUBLIC: 0
+      UPDATE_ON_STARTUP: 1
+      AUTO_UPDATE: 1
+      AUTO_UPDATE_SCHEDULE: "0 1 * * *"
+      AUTO_BACKUP: 1
+      AUTO_BACKUP_SCHEDULE: "*/15 * * * *"
+      AUTO_BACKUP_REMOVE_OLD: 1
+      AUTO_BACKUP_DAYS_TO_LIVE: 3
+      AUTO_BACKUP_ON_UPDATE: 1
+      AUTO_BACKUP_ON_SHUTDOWN: 1
+      MODIFIERS: "portals=casual,deathpenalty=veryeasy"
+      TYPE: "BepInEx"
+      MODS: "cjayride-InstantMonsterLootDrop-0.8.7
+            Advize-PlantEverything-1.21.4
+            Eulogy-CraftingStorageLink-1.5.1
+            Advize-PlantEasily-2.3.1
+            RandyKnapp-EquipmentAndQuickSlots-3.2.1
+            "
+    volumes:
+    - /home/ubuntu/warflower/savedata/valheim_1/world:/home/steam/.config/unity3d/IronGate/Valheim # TODO not good 
+    - /home/ubuntu/warflower/savedata/valheim_1/valheim-data:/home/steam/valheim

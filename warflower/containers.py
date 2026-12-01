@@ -1,5 +1,7 @@
 import docker
+import logging
 
+logger = logging.getLogger("webapp")
 
 class DockerManager:
   def __init__(self):
@@ -35,8 +37,9 @@ class DockerManager:
 
   def start(self, image, command, name, **kwargs):
     try:
-      self.client.containers.run(image, command, name=name, detach=True, **kwargs)
-    except:
+      self.client.containers.run(image, command, name=name, detach=True, restart_policy={"Name": "unless-stopped"}, **kwargs)
+    except Exception as e:
+      logger.error(e)
       return False
 
     return True

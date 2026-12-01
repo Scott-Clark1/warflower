@@ -1,0 +1,15 @@
+ffa:
+  image: iw4x:latest
+  command: null
+  wrapper:
+    class: Quake3Server 
+    args:
+      port: 28960
+  runtime_args:
+    mem_limit: "8g"
+    cpuset_cpus: "0-1"
+    ports:
+      28960/udp: 28960 
+      28960/tcp: 28960 
+    environment:
+      SV_MAPROTATION: "gametype dm map mp_highrise"
