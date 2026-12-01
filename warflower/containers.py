@@ -37,7 +37,7 @@ class DockerManager:
 
   def start(self, image, command, name, **kwargs):
     try:
-      self.client.containers.run(image, command, name=name, detach=True, **kwargs)
+      self.client.containers.run(image, command, name=name, detach=True, restart_policy={"Name": "unless-stopped"}, **kwargs)
     except Exception as e:
       logger.error(e)
       return False

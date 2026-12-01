@@ -120,6 +120,9 @@ class ServerManager:
   def stop_server(self, serverid=None):
     logger.info("Shutting down " + serverid)
     self.load_configs()
+    if serverid not in self.active_servers:
+        return None
+
 
     res = self.docker_mgmt.stop(serverid)
     if res:

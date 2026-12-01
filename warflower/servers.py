@@ -1,6 +1,11 @@
 from steam import game_servers as gs
+import re
 import socket
 import logging
+
+
+COLOR_RE = re.compile(r"\^\d")
+
 
 logger = logging.getLogger("webapp")
 
@@ -82,3 +87,60 @@ class DummyServer(GameServer):
 
   def maxplayers(self):
     return -1
+
+class Quake3Server(GameServer):
+    """IW4x / Quake3-engine servers. Out-of-band UDP queries."""
+
+    def __init__(self, serverid, host, port):
+        super().__init__(serverid, host, port)
+
+        info = self._load_info()
+        logger.info(info)
+
+    def _query(self, command, timeout=3):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(timeout)
+        try:
+            sock.sendto(b"\xff\xff\xff\xff" + command + b"\n", self.serveraddr)
+            data, _ = sock.recvfrom(8192)
+        finally:
+            sock.close()
+        return data[4:].decode("latin-1")
+
+    def _load_info(self):
+        info = {"players": -1,
+                "max_players": -1,
+                "name": self.server_name}
+        try:
+            lines = self._query(b"getstatus").split("\n")
+            kv = lines[1].strip("\\").split("\\")
+            cvars = dict(zip(kv[::2], kv[1::2]))
+
+            players = [l for l in lines[2:] if l.strip()]
+
+            info = {
+                "players": len(players),
+                "max_players": int(cvars.get("sv_maxclients", -1)),
+                "name": COLOR_RE.sub("", cvars.get("sv_hostname", "")),
+                "map": cvars.get("mapname", ""),
+                "gametype": cvars.get("g_gametype", ""),
+                "cvars": cvars,
+                "playerlist": players,
+            }
+            self.info = info
+        except (socket.timeout, OSError, IndexError, ValueError) as e:
+            logger.info("Query failed (%s), moving on", e)
+
+        return info
+
+    def playercount(self):
+        self.player_count = self._load_info()["players"]
+        return self.player_count
+
+    def servername(self):
+        self.server_name = self._load_info()["name"]
+        return self.server_name
+
+    def maxplayers(self):
+        self.max_players = self._load_info()["max_players"]
+        return self.max_players
